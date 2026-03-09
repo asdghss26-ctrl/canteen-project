@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Campus Feast - Canteen Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--red:#e8192c;--red-dark:#c0121f;--red-light:#fff0f1;--green:#2e7d32;--green-light:#e8f5e9;--orange:#f57c00;--orange-light:#fff8e1;--blue:#1565c0;--blue-light:#e3f2fd;--text:#1a1a1a;--muted:#777;--border:#eee;--bg:#f0f2f5;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* HEADER */
+.chdr{background:var(--red);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+.chdr-l h1{font-family:'Poppins',sans-serif;font-size:18px;font-weight:800;}
+.chdr-l p{font-size:10px;opacity:0.8;margin-top:2px;}
+.live-dot{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.2);padding:5px 12px;border-radius:50px;font-size:11px;font-weight:700;}
+.dot{width:8px;height:8px;background:#4caf50;border-radius:50%;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* TABS */
+.ctabs{display:flex;background:#fff;border-bottom:2px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+.ctabs::-webkit-scrollbar{display:none;}
+.ctab{padding:13px 18px;border:none;background:none;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;transition:all 0.2s;margin-bottom:-2px;}
+.ctab.active{color:var(--red);border-bottom-color:var(--red);}
+.ccon{display:none;padding:16px;}.ccon.active{display:block;}
+
+/* STAT CARDS */
+.stgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;}
+.stcard{background:#fff;border-radius:14px;padding:14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,0.06);}
+.stici{font-size:26px;margin-bottom:6px;}
+.stval{font-family:'Poppins',sans-serif;font-size:22px;font-weight:800;color:var(--red);}
+.stlbl{font-size:11px;color:var(--muted);margin-top:3px;}
+
+/* SECTION TITLE */
+.sectit{font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;margin-bottom:12px;}
+
+/* DAY TOGGLE */
+.dtog{display:flex;background:#fff;border-radius:50px;padding:3px;box-shadow:0 1px 5px rgba(0,0,0,0.08);margin-bottom:14px;width:fit-content;}
+.dbtn{padding:7px 18px;border-radius:50px;border:none;background:none;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;color:var(--muted);transition:all 0.2s;}
+.dbtn.active{background:var(--red);color:#fff;}
+
+/* TABLE */
+.stable-wrap{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,0.06);margin-bottom:16px;}
+.stable{width:100%;border-collapse:collapse;}
+.stable th{background:var(--red);color:#fff;padding:10px 12px;font-size:11px;text-align:left;}
+.stable td{padding:9px 12px;font-size:12px;border-bottom:1px solid var(--border);}
+.stable tr:last-child td{border:none;}
+.stable tr:nth-child(even) td{background:#fafafa;}
+.snum{font-weight:700;color:var(--red);}
+.rnum{font-weight:700;color:var(--green);}
+
+/* RANK ITEMS */
+.rkitem{display:flex;align-items:center;gap:10px;padding:10px;background:#fff;border-radius:10px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.rkn{font-family:'Poppins',sans-serif;font-weight:800;font-size:16px;color:var(--red);width:24px;}
+.rke{font-size:24px;}
+.rkinf{flex:1;}
+.rknm{font-weight:700;font-size:13px;}
+.rkct{font-size:11px;color:var(--muted);}
+.rkbw{width:70px;}
+.rkbar{height:6px;background:var(--red-light);border-radius:3px;overflow:hidden;}
+.rkfill{height:100%;background:var(--red);border-radius:3px;transition:width 0.5s;}
+.rkrev{font-family:'Poppins',sans-serif;font-weight:700;font-size:12px;color:var(--green);}
+
+/* ORDER CARDS */
+.order-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.07);border-left:4px solid var(--green);animation:slideIn 0.3s ease;}
+@keyframes slideIn{from{transform:translateX(-10px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.oc-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.oc-id{font-family:'Poppins',sans-serif;font-weight:800;font-size:15px;}
+.oc-time{font-size:11px;color:var(--muted);}
+.paid-tag{background:var(--green-light);color:var(--green);padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;}
+.oc-items{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.7;}
+.oc-foot{display:flex;justify-content:space-between;align-items:center;}
+.oc-amt{font-family:'Poppins',sans-serif;font-weight:800;font-size:16px;color:var(--red);}
+.meth-tag{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;}
+.mupi{background:var(--blue-light);color:var(--blue);}
+.mwallet{background:var(--green-light);color:var(--green);}
+
+/* ── REVENUE SECTION ── */
+.rev-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+.rev-top-title{font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;}
+
+/* Dropdown filter */
+.rev-filter-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.rev-filter-label{font-size:12px;font-weight:700;color:var(--muted);}
+.rev-select{padding:8px 12px;border:2px solid var(--border);border-radius:10px;font-size:12px;font-weight:700;font-family:'Nunito',sans-serif;color:var(--text);background:#fff;cursor:pointer;outline:none;transition:border 0.2s;}
+.rev-select:focus{border-color:var(--red);}
+
+/* Date/Month/Year pickers */
+.rev-picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding:12px 14px;background:#fff;border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,0.06);}
+.rev-picker label{font-size:12px;font-weight:700;color:var(--muted);}
+.rev-picker input,.rev-picker select{padding:7px 10px;border:2px solid var(--border);border-radius:8px;font-size:12px;font-family:'Nunito',sans-serif;color:var(--text);outline:none;background:#fff;transition:border 0.2s;}
+.rev-picker input:focus,.rev-picker select:focus{border-color:var(--red);}
+.apply-btn{padding:7px 16px;background:var(--red);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;transition:background 0.2s;}
+.apply-btn:hover{background:var(--red-dark);}
+
+/* Revenue result cards */
+.rev-result{margin-bottom:20px;}
+.rev-period-label{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.rev-period-label span{background:var(--red-light);color:var(--red);padding:3px 10px;border-radius:20px;font-size:11px;}
+.revgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.revc{background:#fff;border-radius:12px;padding:14px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,0.06);}
+.revlbl{font-size:11px;color:var(--muted);margin-bottom:6px;}
+.revval{font-family:'Poppins',sans-serif;font-size:20px;font-weight:800;color:var(--red);}
+.revc.green .revval{color:var(--green);}
+.revc.blue .revval{color:var(--blue);}
+
+/* Today's revenue always shown on top */
+.today-rev-card{background:linear-gradient(135deg,var(--red) 0%,#ff6b6b 100%);border-radius:16px;padding:18px;margin-bottom:20px;color:#fff;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 16px rgba(232,25,44,0.3);}
+.trc-left p{font-size:11px;opacity:0.85;margin-bottom:4px;}
+.trc-left h2{font-family:'Poppins',sans-serif;font-size:28px;font-weight:900;}
+.trc-right{text-align:right;}
+.trc-right p{font-size:10px;opacity:0.8;margin-bottom:3px;}
+.trc-right span{font-family:'Poppins',sans-serif;font-size:14px;font-weight:800;}
+
+/* NEW badge */
+.new-badge{background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px;margin-left:6px;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.4;}}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(10px);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:50px;font-size:12px;font-weight:700;z-index:500;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.emico{font-size:48px;margin-bottom:10px;}
+
+/* CONNECTION BANNER */
+.conn-banner{display:none;padding:10px 16px;font-size:12px;font-weight:700;text-align:center;position:sticky;top:0;z-index:150;}
+.conn-banner.connecting{display:block;background:#fff8e1;color:#f57c00;border-bottom:2px solid #ffe082;}
+.conn-banner.error{display:block;background:#ffebee;color:#c62828;border-bottom:2px solid #ef9a9a;}
+.conn-banner.success{display:block;background:#e8f5e9;color:#2e7d32;border-bottom:2px solid #a5d6a7;}
+
+/* DIAGNOSTICS CARD */
+.diag-card{background:#fff;border-radius:14px;padding:16px;margin:16px;box-shadow:0 2px 10px rgba(0,0,0,0.08);border-left:4px solid var(--orange);display:none;}
+.diag-card.show{display:block;}
+.diag-title{font-family:'Poppins',sans-serif;font-weight:800;font-size:14px;margin-bottom:12px;color:var(--orange);}
+.diag-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;}
+.diag-icon{font-size:16px;width:24px;}
+.diag-fix{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:11px;margin-top:4px;color:var(--muted);line-height:1.6;}
+.diag-fix code{background:#e0e0e0;padding:2px 5px;border-radius:4px;font-size:11px;color:#1a1a1a;}
+.retry-btn{margin-top:12px;padding:8px 18px;background:var(--red);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+
+
+/* ── CANTEEN LOGIN ── */
+.c-login{position:fixed;inset:0;background:linear-gradient(135deg,#1a1a2e 0%,#e8192c 100%);display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000;}
+.c-login.hidden{display:none;}
+.c-login-box{background:#fff;border-radius:24px;padding:32px 24px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.4);}
+.c-login-logo{text-align:center;margin-bottom:26px;}
+.c-login-logo .ico{width:68px;height:68px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px;}
+.c-login-logo h1{font-family:'Poppins',sans-serif;font-size:20px;font-weight:900;color:var(--text);}
+.c-login-logo p{font-size:12px;color:var(--muted);margin-top:4px;}
+.c-badge{display:inline-block;background:var(--red-light);color:var(--red);font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;margin-top:6px;}
+.c-field{margin-bottom:14px;}
+.c-field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;}
+.c-field input{width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:12px;font-size:14px;font-family:'Nunito',sans-serif;outline:none;transition:border 0.2s;}
+.c-field input:focus{border-color:var(--red);}
+.c-login-btn{width:100%;padding:13px;background:var(--red);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;transition:background 0.2s;margin-top:4px;}
+.c-login-btn:hover{background:var(--red-dark);}
+.c-login-btn:disabled{background:#ccc;cursor:not-allowed;}
+.c-login-err{background:#fff0f1;color:var(--red);border-radius:9px;padding:9px 12px;font-size:12px;font-weight:700;margin-bottom:12px;display:none;}
+.c-login-err.show{display:block;}
+.c-main{display:none;}
+.c-main.show{display:block;}
+
+@media(max-width:600px){
+  .stgrid{grid-template-columns:repeat(2,1fr);}
+  .revgrid{grid-template-columns:repeat(2,1fr);}
+  .rev-top{flex-direction:column;align-items:flex-start;}
+  .today-rev-card{flex-direction:column;gap:12px;}
+  .trc-right{text-align:left;}
+}
+
+/* ── CANTEEN LOGIN ── */
+.c-login{position:fixed;inset:0;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000;}
+.c-login.hidden{display:none;}
+.c-login-box{background:#fff;border-radius:24px;padding:32px 28px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.4);}
+.c-login-logo{text-align:center;margin-bottom:28px;}
+.c-login-logo-ico{width:68px;height:68px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 12px;}
+.c-login-logo h1{font-family:'Poppins',sans-serif;font-size:20px;font-weight:900;color:var(--text);}
+.c-login-logo p{font-size:11px;color:var(--muted);margin-top:4px;}
+.c-lfield{margin-bottom:16px;}
+.c-lfield label{font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;}
+.c-lfield input{width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:11px;font-size:14px;font-family:'Nunito',sans-serif;outline:none;transition:border 0.2s;}
+.c-lfield input:focus{border-color:var(--red);}
+.c-lerr{color:var(--red);font-size:11px;font-weight:700;margin-bottom:12px;background:var(--red-light);padding:9px 12px;border-radius:8px;display:none;}
+.c-lerr.show{display:block;}
+.c-lbtn{width:100%;padding:13px;background:var(--red);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;transition:background 0.2s;}
+.c-lbtn:hover{background:var(--red-dark);}
+.c-lbtn:disabled{background:#ccc;cursor:not-allowed;}
+.c-badge{display:inline-block;background:#e3f2fd;color:#1565c0;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:16px;}
+
+/* ── DARK THEME (Charcoal + Red) ── */
+body.dark{background:#1c1c1e;color:#f2f2f7;}
+body.dark .chdr{background:#2c2c2e;box-shadow:0 2px 10px rgba(0,0,0,0.5);}
+body.dark .ctabs{background:#2c2c2e;border-color:#3a3a3c;}
+body.dark .ctab{color:#98989f;}
+body.dark .ctab.active{color:var(--red);border-color:var(--red);}
+body.dark .ccon{background:#1c1c1e;}
+body.dark .stcard{background:#2c2c2e;color:#f2f2f7;box-shadow:0 1px 6px rgba(0,0,0,0.3);}
+body.dark .stlbl{color:#98989f;}
+body.dark .stval{color:var(--red);}
+body.dark .order-card{background:#2c2c2e;box-shadow:0 2px 8px rgba(0,0,0,0.3);}
+body.dark .order-card[style*='#fff8f0']{background:linear-gradient(135deg,#2a1a00 0%,#2c2c2e 60%) !important;}
+body.dark .oc-id{color:#f2f2f7;}
+body.dark .oc-time{color:#98989f;}
+body.dark .oc-items{color:#aeaeb2;}
+body.dark .sectit{color:#f2f2f7;}
+body.dark .dtog{background:#2c2c2e;}
+body.dark .dbtn{color:#98989f;}
+body.dark .dbtn.active{background:var(--red);color:#fff;}
+body.dark .stable-wrap{background:#2c2c2e;}
+body.dark .stable th{background:#3a3a3c;color:#f2f2f7;}
+body.dark .stable td{border-color:#3a3a3c;color:#f2f2f7;}
+body.dark .stable tr:nth-child(even) td{background:#242426;}
+body.dark .rkitem{background:#2c2c2e;}
+body.dark .rknm{color:#f2f2f7;}
+body.dark .rkct{color:#98989f;}
+body.dark .revc{background:#2c2c2e;}
+body.dark .revlbl{color:#98989f;}
+body.dark .rev-top-title{color:#f2f2f7;}
+body.dark .rev-picker{background:#2c2c2e;}
+body.dark .rev-picker label{color:#98989f;}
+body.dark .rev-picker input,body.dark .rev-picker select{background:#3a3a3c;color:#f2f2f7;border-color:#48484a;}
+body.dark .rev-period-label{color:#98989f;}
+body.dark .rev-period-label span{background:#3a3a3c;color:var(--red);}
+body.dark .today-rev-card{background:linear-gradient(135deg,#3a3a3c 0%,#2c2c2e 100%);border:1px solid var(--red);}
+body.dark .trc-left h2{color:var(--red);}
+body.dark .trc-right span{color:#f2f2f7;}
+body.dark .conn-banner.connecting{background:#3a3a00;color:#ffd60a;}
+body.dark .conn-banner.success{background:#1c3a1c;color:#30d158;}
+body.dark .diag-card{background:#2c2c2e;border-color:var(--red);}
+body.dark .diag-fix{background:#3a3a3c;color:#aeaeb2;}
+body.dark input,body.dark select{background:#3a3a3c;color:#f2f2f7;border-color:#48484a;}
+body.dark .toast{background:#3a3a3c;}
+body.dark .empty{color:#98989f;}
+body.dark .rev-select{background:#3a3a3c;color:#f2f2f7;border-color:#48484a;}
+</style>
+</head>
+<body>
+
+<!-- ══ CANTEEN LOGIN ══ -->
+<div class="c-login" id="cLoginScreen">
+  <div class="c-login-box">
+    <div class="c-login-logo">
+      <div class="ico">🍳</div>
+      <h1>Canteen Dashboard</h1>
+      <p>Campus Feast — Admin Access Only</p>
+      <span class="c-badge">🔒 Staff Login</span>
+    </div>
+    <div class="c-login-err" id="cLoginErr"></div>
+    <div class="c-field">
+      <label>Username</label>
+      <input type="text" id="cUser" placeholder="Enter username" autocomplete="username"/>
+    </div>
+    <div class="c-field">
+      <label>Password</label>
+      <input type="password" id="cPass" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doCanteenLogin()"/>
+    </div>
+    <button class="c-login-btn" id="cLoginBtn" onclick="doCanteenLogin()">Login to Dashboard →</button>
+  </div>
+</div>
+
+<div id="cMain" class="c-main">
+<div id="connBanner" class="conn-banner connecting">⏳ Connecting to Firebase...</div>
+
+<div class="chdr">
+  <div class="chdr-l">
+    <h1>🍳 Canteen Dashboard</h1>
+    <p>Campus Feast — Admin Panel</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;"><button onclick="toggleDark()" id="darkBtn" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 12px;border-radius:50px;font-size:11px;font-weight:700;cursor:pointer;">🌙 Dark</button><div class="live-dot"><span class="dot" id="liveDot"></span> <span id="liveLabel">CONNECTING</span></div><button onclick="canteenLogout()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 12px;border-radius:50px;font-size:11px;font-weight:700;cursor:pointer;">🚪 Logout</button></div>
+</div>
+
+<!-- DIAGNOSTICS CARD shown on error -->
+<div class="diag-card" id="diagCard">
+  <div class="diag-title">⚠️ Cannot Load Orders — Here is the Fix</div>
+  <div class="diag-row"><span class="diag-icon">🔴</span><span id="diagErrMsg">Firebase permission denied</span></div>
+  <div class="diag-fix">
+    <strong>Step 1:</strong> Go to <a href="https://console.firebase.google.com/" target="_blank" style="color:var(--blue)">Firebase Console</a><br/>
+    <strong>Step 2:</strong> Realtime Database → <strong>Rules</strong> tab<br/>
+    <strong>Step 3:</strong> Replace everything with:<br/>
+    <code>{ "rules": { ".read": true, ".write": true } }</code><br/>
+    <strong>Step 4:</strong> Click <strong>Publish</strong> button<br/><br/>
+    <strong>Then click Retry below ↓</strong>
+  </div>
+  <button class="retry-btn" onclick="location.reload()">🔄 Retry Connection</button>
+</div>
+
+<div class="ctabs">
+  <button class="ctab active" onclick="showTab('orders',this)">🧾 Live Orders <span class="new-badge" id="newBadge" style="display:none">NEW</span></button>
+  <button class="ctab" onclick="showTab('sales',this)">📊 Sales</button>
+  <button class="ctab" onclick="showTab('revenue',this)">💰 Revenue</button>
+</div>
+
+<!-- LIVE ORDERS -->
+<div class="ccon active" id="ctab-orders">
+  <div class="stgrid" id="ostats"></div>
+  <p class="sectit">🧾 All Paid Orders (Real-time)</p>
+  <div id="ordersList"></div>
+</div>
+
+<!-- SALES -->
+<div class="ccon" id="ctab-sales">
+  <div class="dtog">
+    <button class="dbtn active" onclick="switchDay('today',this)">Today</button>
+    <button class="dbtn" onclick="switchDay('yesterday',this)">Yesterday</button>
+  </div>
+  <div class="stgrid" id="sstats"></div>
+  <p class="sectit">📋 Item-wise Sales</p>
+  <div class="stable-wrap">
+    <table class="stable">
+      <thead><tr><th>Item</th><th>Qty Sold</th><th>Revenue</th></tr></thead>
+      <tbody id="stbody"></tbody>
+    </table>
+  </div>
+  <p class="sectit">🏆 Top 5 Items</p>
+  <div id="topItems"></div>
+</div>
+
+<!-- REVENUE -->
+<div class="ccon" id="ctab-revenue">
+
+  <!-- Today's revenue always pinned on top -->
+  <div class="today-rev-card" id="todayRevCard">
+    <div class="trc-left">
+      <p>Total Revenue</p>
+      <h2 id="todayRevAmt">₹0</h2>
+    </div>
+    <div class="trc-right">
+      <p>📱 via UPI</p>
+      <span id="todayUPI">₹0</span>
+      <p style="margin-top:6px">💰 via Wallet</p>
+      <span id="todayWallet">₹0</span>
+    </div>
+  </div>
+
+  <!-- Revenue View Filter -->
+  <div class="rev-top">
+    <div class="rev-top-title">📅 Revenue View</div>
+    <div class="rev-filter-wrap">
+      <span class="rev-filter-label">Filter:</span>
+      <select class="rev-select" id="revViewSelect" onchange="onRevFilterChange()">
+        <option value="">-- Select --</option>
+        <option value="yesterday">Yesterday</option>
+        <option value="date">Previous Date</option>
+        <option value="monthly">Monthly</option>
+        <option value="yearly">Yearly</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Dynamic pickers -->
+  <div id="revPickerArea"></div>
+
+  <!-- Revenue result -->
+  <div class="rev-result" id="revResult"></div>
+
+  <!-- Highest earning items -->
+  <p class="sectit">💎 Highest Earning Items (Today)</p>
+  <div id="profitItems"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div><!-- end c-main -->
+
+<script type="module">
+// ── IMPORTS MUST BE FIRST ──
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDyfg5xFAf_ttntXZvVeB1yaiC1lyFZJBo",
+  authDomain: "campus-feast.firebaseapp.com",
+  databaseURL: "https://campus-feast-default-rtdb.firebaseio.com",
+  projectId: "campus-feast",
+  storageBucket: "campus-feast.firebasestorage.app",
+  messagingSenderId: "946947925394",
+  appId: "1:946947925394:web:7ba6e745781a90e0790d4b"
+};
+
+const app = initializeApp(firebaseConfig);
+
+// ── INDIAN CURRENCY FORMAT ──
+function fmtINR(n){
+  if(n===undefined||n===null) return '₹0';
+  const s=Math.round(n).toString();
+  if(s.length<=3) return '₹'+s;
+  const last3=s.slice(-3);
+  const rest=s.slice(0,-3);
+  return '₹'+rest.replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+last3;
+}
+const db = getDatabase(app);
+
+let allOrders=[], curDay='today', prevCount=0;
+
+// ── CANTEEN LOGIN ──
+const CANTEEN_CREDS = { username: "mcc canteen", password: "mcccanteen@123" };
+
+window.doCanteenLogin = function(){
+  const u = document.getElementById("cUser").value.trim();
+  const p = document.getElementById("cPass").value.trim();
+  const err = document.getElementById("cLoginErr");
+  const btn = document.getElementById("cLoginBtn");
+  err.classList.remove("show");
+  if(!u || !p){ err.textContent="Please enter username and password."; err.classList.add("show"); return; }
+  btn.disabled=true; btn.textContent="Verifying...";
+  setTimeout(()=>{
+    if(u===CANTEEN_CREDS.username && p===CANTEEN_CREDS.password){
+      sessionStorage.setItem("canteenAuth","1");
+      document.getElementById("cLoginScreen").classList.add("hidden");
+      document.getElementById("cMain").classList.add("show");
+    } else {
+      err.textContent="❌ Incorrect username or password.";
+      err.classList.add("show");
+      btn.disabled=false; btn.textContent="Login to Dashboard →";
+    }
+  }, 600);
+};
+
+// Enter key support
+document.addEventListener('DOMContentLoaded',()=>{
+  ['cUser','cPass'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('keydown',e=>{if(e.key==='Enter')doCanteenLogin();});
+  });
+});
+
+window.canteenLogout=function(){ sessionStorage.removeItem('canteenAuth'); location.reload(); };
+
+// Auto-login if session exists
+if(sessionStorage.getItem("canteenAuth")==="1"){
+  document.getElementById("cLoginScreen").classList.add("hidden");
+  document.getElementById("cMain").classList.add("show");
+}
+
+// ── CONNECTION STATE ──
+function setConnState(state,msg){
+  const banner=document.getElementById('connBanner');
+  const dot=document.getElementById('liveDot');
+  const label=document.getElementById('liveLabel');
+  const diag=document.getElementById('diagCard');
+  if(!banner) return;
+  banner.className='conn-banner '+state;
+  banner.textContent=msg;
+  if(state==='success'){
+    dot.style.background='#4caf50';
+    label.textContent='LIVE';
+    diag.classList.remove('show');
+    setTimeout(()=>banner.style.display='none',2500);
+  } else if(state==='error'){
+    dot.style.background='#e8192c';
+    dot.style.animation='none';
+    label.textContent='OFFLINE';
+    diag.classList.add('show');
+  } else {
+    dot.style.background='#ff9800';
+    label.textContent='CONNECTING';
+  }
+}
+
+setConnState('connecting','⏳ Connecting to Firebase...');
+
+// ── FIREBASE REAL-TIME LISTENER ──
+onValue(ref(db,'orders'), snap=>{
+  setConnState('success','✅ Connected — Live updates active');
+  allOrders=[];
+  snap.forEach(child=>{
+    try{
+      const val=child.val();
+      if(val && val.items && val.total){
+        allOrders.unshift({fbKey:child.key, ...val});
+      }
+    }catch(e){ console.error('Order parse error:',child.key,e); }
+  });
+  allOrders.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+
+  if(allOrders.length>prevCount && prevCount>0){
+    toast('🔔 New order received!');
+    const nb=document.getElementById('newBadge');
+    if(nb){nb.style.display='inline';setTimeout(()=>nb.style.display='none',5000);}
+  }
+  prevCount=allOrders.length;
+  renderAll();
+}, error=>{
+  console.error('Firebase error:',error);
+  const msg=error.code==='PERMISSION_DENIED'?'🔒 Permission Denied — Fix Firebase rules':'❌ Firebase Error: '+error.message;
+  setConnState('error',msg);
+  const diagEl=document.getElementById('diagErrMsg');
+  if(diagEl) diagEl.textContent=msg;
+  renderAll();
+});
+
+setTimeout(()=>{
+  if(allOrders.length===0){
+    const b=document.getElementById('connBanner');
+    if(b&&b.className.includes('connecting')){
+      setConnState('error','⏱️ Connection timed out');
+      renderAll();
+    }
+  }
+},8000);
+
+function renderAll(){
+  renderOrderStats(); renderOrdersList();
+  renderSalesStats(); renderSalesTable(); renderTopItems();
+  renderTodayRevenue(); renderProfitItems();
+  const sel=document.getElementById('revViewSelect');
+  if(sel&&sel.value) onRevFilterChange();
+}
+
+// ── DATE HELPERS ──
+function sameDay(ts,d){ const a=new Date(ts),b=new Date(d); return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate(); }
+function isYesterday(ts){ const y=new Date(); y.setDate(y.getDate()-1); return sameDay(ts,y); }
+function sameMonth(ts,y,m){ const d=new Date(ts); return d.getFullYear()===y&&d.getMonth()===m; }
+function sameYear(ts,y){ return new Date(ts).getFullYear()===y; }
+function isTodayByDate(order){
+  const today=new Date().toLocaleDateString('en-IN');
+  if(order.date&&order.date===today) return true;
+  return sameDay(order.timestamp, new Date());
+}
+function isYesterdayByDate(order){
+  const y=new Date(); y.setDate(y.getDate()-1);
+  const yStr=y.toLocaleDateString('en-IN');
+  if(order.date&&order.date===yStr) return true;
+  return isYesterday(order.timestamp);
+}
+function filterOrders(pred){ return allOrders.filter(o=>pred(o.timestamp)); }
+function calcRevenue(orders){
+  return {
+    total:orders.reduce((s,o)=>s+o.total,0),
+    upi:orders.filter(o=>o.method==='upi').reduce((s,o)=>s+o.total,0),
+    wallet:orders.filter(o=>o.method==='wallet').reduce((s,o)=>s+o.total,0),
+    count:orders.length
+  };
+}
+
+// ── ORDERS TAB ──
+function renderOrderStats(){
+  const todayOrders=allOrders.filter(o=>isTodayByDate(o));
+  const todayRev=todayOrders.reduce((s,o)=>s+o.total,0);
+  const totalRev=allOrders.reduce((s,o)=>s+o.total,0);
+  document.getElementById('ostats').innerHTML=`
+    <div class="stcard"><div class="stici">🧾</div><div class="stval">${allOrders.length}</div><div class="stlbl">Total Orders (All)</div></div>
+    <div class="stcard"><div class="stici">💰</div><div class="stval">₹${totalRev}</div><div class="stlbl">Total Revenue</div></div>
+    <div class="stcard"><div class="stici">📱</div><div class="stval">${allOrders.filter(o=>o.method==='upi').length}</div><div class="stlbl">UPI Payments</div></div>
+    <div class="stcard"><div class="stici">💼</div><div class="stval">${allOrders.filter(o=>o.method==='wallet').length}</div><div class="stlbl">Wallet Payments</div></div>`;
+}
+
+function renderOrdersList(){
+  const el=document.getElementById('ordersList');
+  if(!allOrders.length){el.innerHTML='<div class="empty"><div class="emico">😴</div><p>No orders yet</p><p style="font-size:12px;margin-top:6px">Waiting for students to order...</p></div>';return;}
+  el.innerHTML=allOrders.map((o,i)=>{
+    const isP=o.isParcel;
+    return `<div class="order-card" style="${isP?'border-left:5px solid #f57c00;background:linear-gradient(135deg,#fff8f0 0%,#fff 60%);':'border-left:5px solid var(--green);'}">
+      ${isP?`<div style="background:#f57c00;color:#fff;font-size:11px;font-weight:800;padding:5px 14px;margin:-14px -14px 10px -14px;border-radius:10px 10px 0 0;letter-spacing:1px;">📦 PARCEL ORDER — PACK IN A BAG</div>`:''}
+      <div class="oc-hdr">
+        <div>
+          <div class="oc-id">${isP?'📦':'🧾'} Order #${o.orderNumber||(allOrders.length - i)}</div>
+          <div class="oc-time">🕐 ${o.date} • ${o.time}${o.studentName?' — 👤 '+o.studentName:''}</div>
+        </div>
+        <span class="paid-tag" style="${isP?'background:#fff3e0;color:#f57c00;':''}">✅ PAID</span>
+      </div>
+      <div class="oc-items">${o.items.map(i=>`${i.emoji} ${i.name} × ${i.qty}`).join('<br>')}${isP?'<br>📦 <span style="color:#f57c00;font-weight:700;">Parcel Charge — ₹10</span>':''}</div>
+      <div class="oc-foot">
+        <span class="oc-amt" style="${isP?'color:#f57c00;':''}">${fmtINR(o.total)}</span>
+        <span class="meth-tag ${o.method==='upi'?'mupi':'mwallet'}">${o.method==='upi'?'📱 UPI':'💰 Wallet'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── SALES TAB ──
+function getSalesData(predFn){
+  const data={};
+  allOrders.filter(predFn).forEach(o=>{
+    o.items.forEach(i=>{
+      if(!data[i.itemId])data[i.itemId]={name:i.name,emoji:i.emoji,count:0,revenue:0};
+      data[i.itemId].count+=i.qty;
+      data[i.itemId].revenue+=i.price*i.qty;
+    });
+  });
+  return data;
+}
+function renderSalesStats(){
+  const pred=curDay==='today'?o=>isTodayByDate(o):o=>isYesterdayByDate(o);
+  const data=getSalesData(pred);
+  const totalRev=Object.values(data).reduce((s,d)=>s+d.revenue,0);
+  const totalItems=Object.values(data).reduce((s,d)=>s+d.count,0);
+  const dayOrders=allOrders.filter(pred);
+  document.getElementById('sstats').innerHTML=`
+    <div class="stcard"><div class="stici">🧾</div><div class="stval">${dayOrders.length}</div><div class="stlbl">Orders (${curDay})</div></div>
+    <div class="stcard"><div class="stici">💰</div><div class="stval">₹${totalRev}</div><div class="stlbl">Revenue (${curDay})</div></div>
+    <div class="stcard"><div class="stici">🍽️</div><div class="stval">${totalItems}</div><div class="stlbl">Items Sold</div></div>
+    <div class="stcard"><div class="stici">🍽️</div><div class="stval" id="mostOrderedItem" style="font-size:13px;line-height:1.3;">—</div><div class="stlbl">Most Ordered Today</div></div>`;
+  // Update most ordered item
+  const todaySales=getSalesData(o=>isTodayByDate(o));
+  const topItem=Object.values(todaySales).sort((a,b)=>b.count-a.count)[0];
+  const el=document.getElementById('mostOrderedItem');
+  if(el) el.textContent=topItem?topItem.emoji+' '+topItem.name:'—';
+}
+function renderSalesTable(){
+  const pred=curDay==='today'?o=>isTodayByDate(o):o=>isYesterdayByDate(o);
+  const data=getSalesData(pred);
+  const rows=Object.values(data).sort((a,b)=>b.count-a.count);
+  document.getElementById('stbody').innerHTML=rows.length
+    ?rows.map(r=>`<tr><td>${r.emoji} ${r.name}</td><td><span class="snum">${r.count}</span></td><td><span class="rnum">${fmtINR(r.revenue)}</span></td></tr>`).join('')
+    :`<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px;">No sales for ${curDay}</td></tr>`;
+}
+function renderTopItems(){
+  const pred=curDay==='today'?o=>isTodayByDate(o):o=>isYesterdayByDate(o);
+  const data=getSalesData(pred);
+  const top=Object.values(data).sort((a,b)=>b.count-a.count).slice(0,5);
+  const el=document.getElementById('topItems');
+  if(!top.length){el.innerHTML='<div class="empty"><div class="emico">📊</div><p>No data yet</p></div>';return;}
+  const mx=top[0].count||1;
+  el.innerHTML=top.map((t,i)=>`
+    <div class="rkitem">
+      <div class="rkn">#${i+1}</div><div class="rke">${t.emoji}</div>
+      <div class="rkinf"><div class="rknm">${t.name}</div><div class="rkct">${t.count} sold</div></div>
+      <div class="rkbw"><div class="rkbar"><div class="rkfill" style="width:${Math.round(t.count/mx*100)}%"></div></div></div>
+    </div>`).join('');
+}
+
+// ── REVENUE TAB ──
+function renderTodayRevenue(){
+  const r=calcRevenue(allOrders);
+  document.getElementById('todayRevAmt').textContent=fmtINR(r.total);
+  document.getElementById('todayUPI').textContent=fmtINR(r.upi);
+  document.getElementById('todayWallet').textContent=fmtINR(r.wallet);
+}
+function renderProfitItems(){
+  const data=getSalesData(o=>isTodayByDate(o));
+  const top=Object.values(data).sort((a,b)=>b.revenue-a.revenue).slice(0,5);
+  const el=document.getElementById('profitItems');
+  if(!top.length){el.innerHTML='<div class="empty"><div class="emico">💎</div><p>No data yet</p></div>';return;}
+  const mx=top[0].revenue||1;
+  el.innerHTML=top.map((t,i)=>`
+    <div class="rkitem">
+      <div class="rkn">#${i+1}</div><div class="rke">${t.emoji}</div>
+      <div class="rkinf"><div class="rknm">${t.name}</div><div class="rkct">${t.count} sold</div></div>
+      <div class="rkbw"><div class="rkbar"><div class="rkfill" style="width:${Math.round(t.revenue/mx*100)}%"></div></div></div>
+      <div class="rkrev">₹${t.revenue}</div>
+    </div>`).join('');
+}
+function showRevCards(label,orders){
+  const r=calcRevenue(orders);
+  document.getElementById('revResult').innerHTML=`
+    <div class="rev-period-label">Showing revenue for: <span>${label}</span></div>
+    <div class="revgrid">
+      <div class="revc"><div class="revlbl">Total Revenue</div><div class="revval">${fmtINR(r.total)}</div></div>
+      <div class="revc green"><div class="revlbl">💰 via Wallet</div><div class="revval">${fmtINR(r.wallet)}</div></div>
+      <div class="revc blue"><div class="revlbl">📱 via UPI</div><div class="revval">${fmtINR(r.upi)}</div></div>
+    </div>
+    <div style="background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 5px rgba(0,0,0,0.06);font-size:12px;color:var(--muted);">
+      📦 Total Orders: <strong style="color:var(--text)">${r.count}</strong>
+    </div>`;
+}
+
+// ── REVENUE FILTER ──
+window.onRevFilterChange=function(){
+  const val=document.getElementById('revViewSelect').value;
+  const pickerArea=document.getElementById('revPickerArea');
+  const result=document.getElementById('revResult');
+  result.innerHTML='';
+  if(val==='yesterday'){
+    pickerArea.innerHTML='';
+    showRevCards('Yesterday',filterOrders(isYesterday));
+  } else if(val==='date'){
+    pickerArea.innerHTML=`<div class="rev-picker"><label>Pick a Date:</label><input type="date" id="pickerDate" max="${new Date().toISOString().split('T')[0]}"/><button class="apply-btn" onclick="applyDateFilter()">Apply</button></div>`;
+  } else if(val==='monthly'){
+    const now=new Date();
+    const mo=Array.from({length:12},(_,i)=>`<option value="${i}" ${i===now.getMonth()?'selected':''}>${new Date(0,i).toLocaleString('default',{month:'long'})}</option>`).join('');
+    const yr=Array.from({length:5},(_,i)=>{const y=now.getFullYear()-i;return`<option value="${y}" ${i===0?'selected':''}>${y}</option>`;}).join('');
+    pickerArea.innerHTML=`<div class="rev-picker"><label>Month:</label><select id="pickerMonth">${mo}</select><label>Year:</label><select id="pickerYear">${yr}</select><button class="apply-btn" onclick="applyMonthFilter()">Apply</button></div>`;
+  } else if(val==='yearly'){
+    const now=new Date();
+    const yr=Array.from({length:5},(_,i)=>{const y=now.getFullYear()-i;return`<option value="${y}" ${i===0?'selected':''}>${y}</option>`;}).join('');
+    pickerArea.innerHTML=`<div class="rev-picker"><label>Year:</label><select id="pickerYearOnly">${yr}</select><button class="apply-btn" onclick="applyYearFilter()">Apply</button></div>`;
+  } else { pickerArea.innerHTML=''; }
+};
+window.applyDateFilter=function(){
+  const d=document.getElementById('pickerDate').value;
+  if(!d){toast('Please pick a date');return;}
+  const orders=allOrders.filter(o=>sameDay(o.timestamp,d));
+  showRevCards(new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),orders);
+};
+window.applyMonthFilter=function(){
+  const m=parseInt(document.getElementById('pickerMonth').value);
+  const y=parseInt(document.getElementById('pickerYear').value);
+  showRevCards(new Date(y,m).toLocaleString('default',{month:'long',year:'numeric'}),allOrders.filter(o=>sameMonth(o.timestamp,y,m)));
+};
+window.applyYearFilter=function(){
+  const y=parseInt(document.getElementById('pickerYearOnly').value);
+  showRevCards(String(y),allOrders.filter(o=>sameYear(o.timestamp,y)));
+};
+
+// ── TABS ──
+window.showTab=(tab,btn)=>{
+  document.querySelectorAll('.ccon').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.ctab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('ctab-'+tab).classList.add('active');
+  btn.classList.add('active');
+};
+window.switchDay=(d,b)=>{
+  curDay=d;
+  document.querySelectorAll('.dbtn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  renderSalesStats();renderSalesTable();renderTopItems();
+};
+function toast(msg){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+window.toggleDark=function(){
+  document.body.classList.toggle('dark');
+  const btn=document.getElementById('darkBtn');
+  const isDark=document.body.classList.contains('dark');
+  btn.textContent=isDark?'☀️ Light':'🌙 Dark';
+  localStorage.setItem('canteenDark',isDark?'1':'0');
+};
+// Restore dark preference
+if(localStorage.getItem('canteenDark')==='1'){
+  document.body.classList.add('dark');
+  const btn=document.getElementById('darkBtn');
+  if(btn) btn.textContent='☀️ Light';
+}
+
+</script>
+</body>
+</html>
